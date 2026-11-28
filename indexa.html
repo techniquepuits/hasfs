@@ -488,8 +488,6 @@ body.dark-mode .sheikh-select { background: #0f172a !important; color: #e2e8f0 !
     margin: 0 1px;
     vertical-align: middle;
     box-sizing: border-box;
-    line-height: 1;
-    padding: 0 0 3px;
 }
 
 .rating-buttons {
@@ -594,7 +592,14 @@ body.dark-mode .rd-bot .hf-btn.rd-bkico:not(.rd-recdark) { color: #fb923c !impor
 .ps-btn .rb-main.w { font-family: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif; font-size: 14px; line-height: 2.4; padding: 2px 0; }
 .ps-btn .rb-main { line-height: 1.3; }
 .ps-row .resume-btn.ps-btn { height: 48px; padding-top: 0; padding-bottom: 0; }
-body:not(.dark-mode) .welcome-container.rd-page { background: #f3f5f4; }
+body:not(.dark-mode) .welcome-container.rd-page { background: #e9edeb; }
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.circle-num, .ps-circ { font-family: system-ui, Roboto, Arial, sans-serif; line-height: 1; }
+.circle-num { padding: 0; }
+#pg-bottom .hf-btn.cm-mkb.off { opacity: 0.4; cursor: default; }
+#pg-bottom .hf-btn.cm-mkb.off.on { background: rgba(40, 53, 147, 0.26) !important; color: #1a237e !important; }
+body.dark-mode #pg-bottom .hf-btn.cm-mkb.off.on { background: rgba(121, 134, 203, 0.34) !important; color: #c5cae9 !important; }
 .ps-btn .rb-main { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #ps-lab.on { background: #283593 !important; color: #fff !important; }
 @media screen and (max-width: 768px) {
@@ -768,9 +773,8 @@ body.dark-mode .taf-note { color: #fde68a; background: rgba(251, 191, 36, 0.15);
 body.dark-mode .numpad-display.pad-active { border-color: #60a5fa !important; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3); }
 
 /* ===== القارئ الموحَّد: صفّا الأزرار ===== */
-.rd-cyc { flex: none; min-width: 30px; height: 30px; padding: 0 5px; box-sizing: border-box; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid rgba(40,53,147,0.45); color: #1a237e; font-size: 15px; font-weight: bold; line-height: 1; font-variant-numeric: tabular-nums; }
-.rd-cyc.hidden { display: none; }
-body.dark-mode .rd-cyc { border-color: rgba(159,168,218,0.55); color: #c5cae9; }
+.rd-head.rd-head-c { justify-content: center; text-align: center; }
+.rd-head.rd-head-c #rd-title { flex: 0 1 auto; text-align: center; }
 .rd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
 .rd-hint { min-height: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 14px; font-weight: bold; color: #475569; flex-shrink: 0; }
 body.dark-mode .rd-hint { color: #cbd5e1; }
@@ -1935,6 +1939,7 @@ let clsOpen = new Set();   // السور المفتوحة: كلها مطويّة
 let clsLast = null;           // آخر آية ضُغط عليها
 function clsToggleSurah(s) {
     if (clsOpen.has(s)) clsOpen.delete(s); else clsOpen.add(s);
+    clsMarkSync();
     const el = document.getElementById('cm-s-' + s);
     if (el) el.classList.toggle('open', clsOpen.has(s));
 }
@@ -1969,9 +1974,13 @@ function showClassifyPage(from) {
 // الحدّ (صفحة/ثمن/ربع/نصف/حزب): أربعة أزرار ظاهرة أسفل الصفحة (حفص: بلا ثمن، ورش: بلا ربع)، والحزب مفعَّل افتراضياً؛ يُوضع إطار أحمر على آخر آية في كل وحدة
 function clsMarkKinds() { return ['page', userRiwaya === 1 ? 'rub' : 'thumn', 'hizb']; }
 function clsMarkName(k) { return k === 'page' ? 'صفحة' : (k === 'rub' ? 'ربع' : (k === 'hizb' ? 'حزب' : 'ثمن')); }
+function clsMarkSync() {
+    const off = clsOpen.size === 0;
+    clsMarkKinds().forEach((x) => { const b = document.getElementById('cm-mk-' + x); if (b) { b.classList.toggle('off', off); b.setAttribute('aria-disabled', off ? 'true' : 'false'); } });
+}
 function clsMarkCls() { return clsMark === 'hizb' ? 'hz' : 'mk'; }   // الحزب بإطار غليظ، وغيره برقيق
 function clsMarkBtns() {
-    return clsMarkKinds().map((k) => `<div class="rd-cell rd-mk"><button type="button" id="cm-mk-${k}" class="btn-secondary hf-btn cm-mkb${clsMark === k ? ' on' : ''}" onclick="clsSetMark('${k}')">${clsMarkName(k)}</button></div>`).join('');
+    return clsMarkKinds().map((k) => `<div class="rd-cell rd-mk"><button type="button" id="cm-mk-${k}" class="btn-secondary hf-btn cm-mkb off${clsMark === k ? ' on' : ''}" aria-disabled="true" onclick="clsSetMark('${k}')">${clsMarkName(k)}</button></div>`).join('');
 }
 function clsPaint() {
     document.querySelectorAll('#cm-map .cm-a').forEach((e) => {
@@ -1996,7 +2005,7 @@ function clsRangeLabel() {
 
 // الزر المختار يضع إطاراً أحمر على نهايات حدّه: صفحة / ثمن (ورش) / ربع (حفص) رقيق، والحزب غليظ
 function clsSetMark(k) {
-    if (!clsMarkKinds().includes(k)) return;
+    if (!clsMarkKinds().includes(k) || clsOpen.size === 0) return;
     clsMark = k;
     clsMarkKinds().forEach((x) => { const b = document.getElementById('cm-mk-' + x); if (b) b.classList.toggle('on', x === k); });
     const mk = clsMarkSet(), off = clsOffsets(), c = clsMarkCls();
@@ -2677,9 +2686,9 @@ function rdRenderPage(keep) {
             <div class="rd-cell"><button type="button" id="rd-home" class="btn-secondary hf-btn tb-btn rd-homebtn" onclick="goHomeNow()" aria-label="الرئيسية" title="الرئيسية">${RD_ICONS.home}</button></div>
         </div>
         <div class="exercise-box" id="exercise-container" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;">
-            <div class="rd-head">
+            <div class="rd-head${aq ? '' : ' rd-head-c'}">
                 <span id="rd-title" class="surah-title" style="font-size: 16px;"></span>
-                ${aq ? `<span class="stats-line" title="عدد الآيات المتبقية للمراجعة اليوم"><span id="due-total" class="due-num due-total">0</span></span>` : '<span id="rd-cyc" class="rd-cyc hidden" dir="ltr" title="دورة المراجعة بالأيام"></span>'}
+                ${aq ? `<span class="stats-line" title="عدد الآيات المتبقية للمراجعة اليوم"><span id="due-total" class="due-num due-total">0</span></span>` : ''}
             </div>
             <div class="rd-ctxrow"><button type="button" id="rd-lead-btn" class="rd-ctxbtn" onclick="rdToggleCtx('lead')"></button></div>
             <div id="rd-text" class="continuous-quran-text" style="text-align: right; font-size: 21px; line-height: 3.2;"></div>
@@ -2781,8 +2790,6 @@ function rdRenderText() {
     if (!el || !rd) return;
     const T = document.getElementById('rd-title');
     if (T) T.textContent = rd.title;
-    const C = document.getElementById('rd-cyc');
-    if (C) { const on = !!rd.sig; C.classList.toggle('hidden', !on); if (on) C.textContent = schedGet(rd.sig).n; }
     // النص مضبوط بين الحدّين دائماً: الخلفيات الملوَّنة وسطور الآيات بعرض الإطار كله منذ البداية
     el.style.textAlign = 'justify';
     if (!rd.items.length) { el.innerHTML = `<div class="rd-msg">${rd.msg}</div>`; rdCtxBtns(); return; }
