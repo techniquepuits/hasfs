@@ -252,12 +252,13 @@ body.dark-mode .ayah-blue {
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    gap: clamp(6px, 1.7vh, 18px);
-    padding-top: clamp(6px, 1.7vh, 18px);     /* = gap: نفس المسافة بين الشعار والزر الأول وبين الأزرار */
+    gap: 15px;
+    padding-top: 0;
     overflow-y: auto;
 }
 .menu-item { width: 100%; max-width: 420px; text-align: center; }
-.menu-item .btn-main, .menu-item .btn-secondary { margin: 0; max-width: 100%; padding-top: 11px; padding-bottom: 11px; font-size: 16px; }
+.menu-item .btn-main, .menu-item .btn-secondary { margin: 0; max-width: 100%; padding: 15px; font-size: 18px; font-weight: bold; line-height: normal; border-width: 0; }
+.menu-item .btn-secondary { border: 1.5px solid #cbd5e1; padding: 13.5px; }
 
 /* النافذة المنبثقة لاختيار آية البداية */
 .modal-overlay {
@@ -486,6 +487,9 @@ body.dark-mode .sheikh-select { background: #0f172a !important; color: #e2e8f0 !
     color: #2d6a4f;
     margin: 0 1px;
     vertical-align: middle;
+    box-sizing: border-box;
+    line-height: 1;
+    padding: 0 0 3px;
 }
 
 .rating-buttons {
@@ -586,10 +590,23 @@ body.dark-mode .rd-bot .hf-btn.rd-bkico:not(.rd-recdark) { color: #fb923c !impor
 .ps-row { position: relative; margin-bottom: 5px; }
 .ps-row .resume-btn.ps-btn { width: 100%; margin-bottom: 0; padding-left: 10px; box-sizing: border-box; gap: 8px; }
 .ps-box .resume-btn { border-width: 0 !important; }
-.ps-circs { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; }
-.ps-circ.ps-cyc { background: transparent !important; border: 1.5px solid rgba(255,255,255,0.75); font-weight: bold; }
-body.dark-mode .ps-circ.ps-cyc { border-color: rgba(255,255,255,0.45); }
-.ps-circ { flex: none; min-width: 30px; height: 30px; padding: 0 5px; box-sizing: border-box; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.7); color: inherit; font-size: 15px; font-weight: bold; line-height: 1; font-variant-numeric: tabular-nums; }
+.ps-box .surah-list-container, body.dark-mode .ps-box .surah-list-container { border: 0 !important; background: transparent !important; box-shadow: none; }
+.ps-btn .rb-main.w { font-family: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif; font-size: 14px; line-height: 2.4; padding: 2px 0; }
+.ps-btn .rb-main { line-height: 1.3; }
+.ps-row .resume-btn.ps-btn { height: 48px; padding-top: 0; padding-bottom: 0; }
+body:not(.dark-mode) .welcome-container.rd-page { background: #f3f5f4; }
+.ps-btn .rb-main { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ps-lab.on { background: #283593 !important; color: #fff !important; }
+@media screen and (max-width: 768px) {
+    body:has(.rd-page) { padding: 0; min-height: 100dvh; }
+    .welcome-container.rd-page { width: 100%; max-width: none; max-height: none; height: 100dvh; margin: 0; border: 0; box-shadow: none; }
+}
+.ps-box .resume-btn.last { border-right: 4px solid rgba(100,116,139,0.4) !important; }
+.ps-box .resume-btn.last.cm-r3 { border-right-color: rgba(22,163,74,0.45) !important; }
+.ps-box .resume-btn.last.cm-r4 { border-right-color: rgba(37,99,235,0.45) !important; }
+body.dark-mode .ps-box .resume-btn.last.cm-r3 { border-right-color: rgba(74,222,128,0.55) !important; }
+body.dark-mode .ps-box .resume-btn.last.cm-r4 { border-right-color: rgba(96,165,250,0.55) !important; }
+.ps-circ { margin-right: auto; margin-left: 0; flex: none; min-width: 30px; height: 30px; padding: 0 5px; box-sizing: border-box; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.7); color: inherit; font-size: 15px; font-weight: bold; line-height: 1; font-variant-numeric: tabular-nums; }
 body.dark-mode .ps-circ { background: rgba(0,0,0,0.32); }
 .ps-circ.late { background: linear-gradient(rgba(239,68,68,0.16), rgba(239,68,68,0.16)), rgba(255,255,255,0.7); color: #b91c1c; }
 body.dark-mode .ps-circ.late { background: rgba(248,113,113,0.22); color: #fecaca; }
@@ -618,12 +635,8 @@ body.dark-mode .rc-x { color: #cbd5e1; }
 .rd-speed-wrap .stepper .st-val { min-width: 42px; font-size: 17px; }
 .resume-btn.cm-r3 { background: rgba(34,197,94,0.26); border-color: rgba(22,163,74,0.5); color: #14532d; }
 .resume-btn.cm-r4 { background: rgba(59,130,246,0.24); border-color: rgba(37,99,235,0.5); color: #1e3a8a; }
-.resume-btn.last.cm-r3 { background: rgba(34,197,94,0.52); border-color: rgba(22,163,74,0.8); font-weight: bold; }
-.resume-btn.last.cm-r4 { background: rgba(59,130,246,0.48); border-color: rgba(37,99,235,0.8); font-weight: bold; }
 body.dark-mode .resume-btn.cm-r3 { background: rgba(34,197,94,0.30) !important; border-color: rgba(74,222,128,0.6) !important; color: #fff !important; }
 body.dark-mode .resume-btn.cm-r4 { background: rgba(59,130,246,0.34) !important; border-color: rgba(96,165,250,0.6) !important; color: #fff !important; }
-body.dark-mode .resume-btn.last.cm-r3 { background: rgba(34,197,94,0.52) !important; border-color: #4ade80 !important; }
-body.dark-mode .resume-btn.last.cm-r4 { background: rgba(59,130,246,0.55) !important; border-color: #60a5fa !important; }
 .resume-btn .rb-sub { font-size: 12.5px; font-weight: normal; color: #475569; }
 body.dark-mode .resume-btn { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }
 body.dark-mode .resume-btn .rb-sub { color: #cbd5e1 !important; }
@@ -755,6 +768,9 @@ body.dark-mode .taf-note { color: #fde68a; background: rgba(251, 191, 36, 0.15);
 body.dark-mode .numpad-display.pad-active { border-color: #60a5fa !important; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3); }
 
 /* ===== القارئ الموحَّد: صفّا الأزرار ===== */
+.rd-cyc { flex: none; min-width: 30px; height: 30px; padding: 0 5px; box-sizing: border-box; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid rgba(40,53,147,0.45); color: #1a237e; font-size: 15px; font-weight: bold; line-height: 1; font-variant-numeric: tabular-nums; }
+.rd-cyc.hidden { display: none; }
+body.dark-mode .rd-cyc { border-color: rgba(159,168,218,0.55); color: #c5cae9; }
 .rd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
 .rd-hint { min-height: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 14px; font-weight: bold; color: #475569; flex-shrink: 0; }
 body.dark-mode .rd-hint { color: #cbd5e1; }
@@ -852,7 +868,8 @@ body.dark-mode .rd-bot .hf-btn:not(.rd-recdark), body.dark-mode #rd-row1 .hf-btn
 .rd-homebtn .mi, .rd-homebtn svg { width: 20px; height: 20px; }
 .app-riwaya { font-size: 13px; font-weight: 700; color: #7a9a90; margin: 2px 0 0; }
 body.dark-mode .app-riwaya { color: #94a3b8 !important; }
-.menu-head { padding-bottom: clamp(14px, 3.2vh, 30px); }
+.menu-head { padding-bottom: 0; }
+.menu-head .app-riwaya { margin-bottom: 35px; }
 .welcome-riwaya { margin-bottom: 35px; }
 /* مشغّل التسجيل: خلفية رمادية دافئة، وزر العرض الرئيسي مصمت */
 .rd-strip { background: #f3f0ea; border: 1px solid #e0dacd; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
@@ -1247,6 +1264,7 @@ function applyTheme() {
 // أيقونات الأزرار (SVG ممتلئة بلون الزر): هلال سميك، شمس، ترس
 function tbIcon(n) {
     if (n === 'moon') return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A9.6 9.6 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z" fill="currentColor" stroke="currentColor" stroke-width="0.7" stroke-linejoin="round"/></svg>';
+    if (n === 'names') return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
     if (n === 'arrL') return '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M2 12 11 4V9h11v6H11v5z" fill="currentColor"/></svg>';
     if (n === 'review') return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 8h16M15 3.5 19.5 8 15 12.5M21 16H5M9 11.5 4.5 16 9 20.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if (n === 'sun') return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -1344,15 +1362,15 @@ function showMainButtons() {
 
         <div class="home-content menu-screen">
             <div class="menu-head">
-                <div class="app-icon" style="font-size: 40px; margin-bottom: 5px;">📖</div>
-                <div class="app-title" style="font-size: 24px; margin-bottom: 2px;">ابن باديس</div>
-                <div class="app-slogan" style="font-size: 13px; margin-bottom: 0;">تثبيت حفظ القرآن الكريم</div>
+                <div class="app-icon">📖</div>
+                <div class="app-title">ابن باديس</div>
+                <div class="app-slogan" style="margin-bottom: 4px;">تثبيت حفظ القرآن الكريم</div>
                 <div class="app-riwaya" id="menu-riwaya">${riwayaLine()}</div>
             </div>
 
             <div class="menu-buttons">
                 <div class="menu-item">
-                    <button class="btn-main" id="menu-rev-btn" onclick="showRasikhList()" style="width: 100%;">المراجعة</button>
+                    <button class="btn-main" id="menu-rev-btn" onclick="showRasikhList()" aria-label="المراجعة" style="width: 100%;">الـــمـــراجـــعـــة</button>
                 </div>
                 <div class="menu-item">
                     <button class="btn-secondary" onclick="showReviewSelect()" style="width: 100%;">عقال الآيات</button>
@@ -1522,11 +1540,11 @@ function showAyahGrid(dueOnly) {
     const cells = list.map((o) => `<button type="button" class="ag-btn${o.due ? ' ag-due' : ''}" data-k="${o.k}" onclick="startReviewOne('${o.k}')"><span class="ag-s">${surahsNames[o.s]}</span> <span class="ag-n">${o.a + 1}</span></button>`).join('');
     const modes = `<button type="button" id="ag-all" class="btn-secondary hf-btn tb-btn ps-fbtn${dueOnly ? '' : ' on'}" onclick="aqalSetMode('all')">الكل</button><button type="button" id="ag-due" class="btn-secondary hf-btn tb-btn ps-fbtn${dueOnly ? ' on' : ''}" onclick="aqalSetMode('due')">المستحق</button>`;
     hfPage('', 'showMainButtons()', `
-        <div class="exercise-box" id="exercise-container" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="exercise-box ps-box" id="exercise-container" style="display: flex; flex-direction: column; gap: 8px;">
             <div class="surah-list-container" style="flex: 1; min-height: 0; max-height: none;">
                 ${list.length ? `<div class="ag-grid" style="grid-template-columns: repeat(${AG_COLS}, 1fr);">${cells}</div>` : `<div class="rv-empty">${dueOnly ? 'لا توجد آيات مستحقة الآن.' : 'لا توجد آيات في قائمة التعثر بعد.'}</div>`}
             </div>
-        </div>`, '', modes, '', HOME_BTN());
+        </div>`, '<div class="rd-cell"><button type="button" id="aq-rev" class="btn-secondary hf-btn" onclick="showRasikhList()" aria-label="المراجعة">الـــمـــراجـــعـــة</button></div>', modes, '', HOME_BTN());
 }
 function startReviewOne(k) {
     reviewOnlyKeys = null; reviewScope = 'single'; reviewSingle = k;
@@ -2056,6 +2074,16 @@ function clsApply(cat) {
 let newReviewMode = false;
 let reviewOrigin = 'rasikh';     // قائمة الرجوع
 
+let psWords = false;   // false: «السورة — من x إلى y»، true: «السورة — أول ثلاث كلمات»
+function unitWordsOf(segs) {
+    const f = segs[0], t = (getAyahText(userRiwaya, f.surah, f.start - 1) || '').trim().split(/\s+/).slice(0, 5).join(' ');
+    return t ? `${surahsNames[f.surah]} — ${t}…` : unitLabelOf(segs);
+}
+function psSetWords(on) {
+    psWords = on === undefined ? !psWords : !!on;
+    document.querySelectorAll('#ps-list .rb-main').forEach((e) => { e.textContent = psWords ? e.dataset.w : e.dataset.r; e.classList.toggle('w', psWords); });
+    const b = document.getElementById('ps-lab'); if (b) b.classList.toggle('on', psWords);
+}
 function unitLabelOf(segs) {
     const f = segs[0], l = segs[segs.length - 1];
     return f.surah === l.surah ? `${surahsNames[f.surah]} — من ${f.start} إلى ${l.end}` : `من ${surahsNames[f.surah]} ${f.start} إلى ${surahsNames[l.surah]} ${l.end}`;
@@ -2185,17 +2213,17 @@ function showRasikhList() {
     const t3 = (lp[userRiwaya + ':3'] || {}).t || 0, t4 = (lp[userRiwaya + ':4'] || {}).t || 0;
     const lastRank = li3 >= 0 && (li4 < 0 || t3 >= t4) ? 3 : (li4 >= 0 ? 4 : 0);
     const units = [];
-    progList.forEach((g, i) => units.push({ rank: 4, i, surah: g.surah, start: g.start, label: `${surahsNames[g.surah]} — من ${g.start} إلى ${g.end}`, last: lastRank === 4 && i === li4 }));
+    progList.forEach((g, i) => units.push({ rank: 4, i, surah: g.surah, start: g.start, label: `${surahsNames[g.surah]} — من ${g.start} إلى ${g.end}`, words: unitWordsOf([{ surah: g.surah, start: g.start, end: g.end }]), last: lastRank === 4 && i === li4 }));
     rasikhList.forEach((p, i) => {
         const sig = passSig(3, p.segs);
-        units.push({ rank: 3, i, surah: p.segs[0].surah, start: p.segs[0].start, label: unitLabelOf(p.segs), n: schedGet(sig).n, e: schedElapsed(sig), due: schedRemain(sig) <= 0, last: lastRank === 3 && i === li3 });
+        units.push({ rank: 3, i, surah: p.segs[0].surah, start: p.segs[0].start, label: unitLabelOf(p.segs), words: unitWordsOf(p.segs), n: schedGet(sig).n, e: schedElapsed(sig), due: schedRemain(sig) <= 0, last: lastRank === 3 && i === li3 });
     });
     units.sort((a, b) => a.surah - b.surah || a.start - b.start);
     const rows = units.map((u, k) => {
         const cls = u.rank === 4 ? 'cm-r4' : 'cm-r3';
         const fn = u.rank === 4 ? `startProgPassage(${u.i})` : `startRasikhPassage(${u.i})`;
-        const extra = u.rank === 3 ? `<span class="ps-circs"><span class="ps-circ ps-cyc" dir="ltr">${u.n}</span><span class="ps-circ${u.due ? ' late' : ''}" dir="ltr">${u.e}</span></span>` : '';
-        return `<div class="ps-row${u.rank === 4 || u.due ? ' due' : ''}" id="psr-${k}"><button type="button" id="ps-${k}" class="resume-btn ps-btn ${cls}${u.last ? ' last' : ''}" onclick="${fn}"><span class="rb-main">${u.label}</span>${extra}</button></div>`;
+        const extra = u.rank === 3 ? `<span class="ps-circ${u.due ? ' late' : ''}" dir="ltr">${u.e}</span>` : '';
+        return `<div class="ps-row${u.rank === 4 || u.due ? ' due' : ''}" id="psr-${k}"><button type="button" id="ps-${k}" class="resume-btn ps-btn ${cls}${u.last ? ' last' : ''}" onclick="${fn}"><span class="rb-main${psWords ? ' w' : ''}" data-r="${u.label}" data-w="${u.words}">${psWords ? u.words : u.label}</span>${extra}</button></div>`;
     }).join('');
     const empty = 'لا توجد وحدات بعد.<br>اضغط «تصنيف الآيات» في الأسفل لتصنّف ما تحفظه الآن وما حفظتَه.';
     const html = `
@@ -2203,7 +2231,7 @@ function showRasikhList() {
             <div class="surah-list-container" id="ps-list" style="flex: 1; min-height: 0; max-height: none;">${rows || `<div class="nr-empty">${empty}</div>`}<div id="ps-none" class="nr-empty hidden">لا توجد وحدات مستحقة الآن.</div></div>
         </div>`;
     const ttl = `<button type="button" id="ps-all" class="btn-secondary hf-btn tb-btn ps-fbtn" onclick="psSetFilter('all')">الكل</button><button type="button" id="ps-due" class="btn-secondary hf-btn tb-btn ps-fbtn" onclick="psSetFilter('due')">المستحق</button>`;
-    const clsBtn = `<div class="rd-cell"><button type="button" id="ps-cls" class="btn-secondary hf-btn" onclick="showClassifyPage('rasikh')">تصنيف الآيات</button></div>`;
+    const clsBtn = `<div class="rd-cell rd-sq"><button type="button" id="ps-lab" class="btn-secondary hf-btn tb-btn${psWords ? ' on' : ''}" onclick="psSetWords()" aria-label="عرض بداية المقطع بدل أرقام الآيات" title="اسم السورة وأول خمس كلمات من المقطع">${tbIcon('names')}</button></div><div class="rd-cell"><button type="button" id="ps-cls" class="btn-secondary hf-btn" onclick="showClassifyPage('rasikh')">تصنيف الآيات</button></div>`;
     hfPage('', 'showMainButtons()', html, clsBtn, ttl, '', HOME_BTN());
     psFilterApply();
     try { const l = document.querySelector('.ps-btn.last'); if (l && !l.closest('.hidden')) l.scrollIntoView({ block: 'center' }); } catch (e) {}
@@ -2651,7 +2679,7 @@ function rdRenderPage(keep) {
         <div class="exercise-box" id="exercise-container" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;">
             <div class="rd-head">
                 <span id="rd-title" class="surah-title" style="font-size: 16px;"></span>
-                ${aq ? `<span class="stats-line" title="عدد الآيات المتبقية للمراجعة اليوم"><span id="due-total" class="due-num due-total">0</span></span>` : ''}
+                ${aq ? `<span class="stats-line" title="عدد الآيات المتبقية للمراجعة اليوم"><span id="due-total" class="due-num due-total">0</span></span>` : '<span id="rd-cyc" class="rd-cyc hidden" dir="ltr" title="دورة المراجعة بالأيام"></span>'}
             </div>
             <div class="rd-ctxrow"><button type="button" id="rd-lead-btn" class="rd-ctxbtn" onclick="rdToggleCtx('lead')"></button></div>
             <div id="rd-text" class="continuous-quran-text" style="text-align: right; font-size: 21px; line-height: 3.2;"></div>
@@ -2753,6 +2781,8 @@ function rdRenderText() {
     if (!el || !rd) return;
     const T = document.getElementById('rd-title');
     if (T) T.textContent = rd.title;
+    const C = document.getElementById('rd-cyc');
+    if (C) { const on = !!rd.sig; C.classList.toggle('hidden', !on); if (on) C.textContent = schedGet(rd.sig).n; }
     // النص مضبوط بين الحدّين دائماً: الخلفيات الملوَّنة وسطور الآيات بعرض الإطار كله منذ البداية
     el.style.textAlign = 'justify';
     if (!rd.items.length) { el.innerHTML = `<div class="rd-msg">${rd.msg}</div>`; rdCtxBtns(); return; }
