@@ -903,9 +903,9 @@ body.dark-mode .rs-lab { color: #c5cae9; }
 .rd-act { justify-content: center; }
 .rd-act .hf-btn { flex: 0 0 100%; border: 0 !important; }
 .rd-act .rd-stm { background: rgba(220, 38, 38, 0.16) !important; color: #b91c1c !important; }
-.rd-act .rd-stm.on { background: rgba(40, 53, 147, 0.24) !important; color: #1a237e !important; }
+.rd-act .rd-stm.on { background: rgba(40, 53, 147, 0.07) !important; color: #3949ab !important; font-size: 12px; font-weight: normal; line-height: 1.35; }
 body.dark-mode .rd-act .rd-stm { background: rgba(248, 113, 113, 0.22) !important; color: #fecaca !important; }
-body.dark-mode .rd-act .rd-stm.on { background: rgba(121, 134, 203, 0.34) !important; color: #e8eaf6 !important; }
+body.dark-mode .rd-act .rd-stm.on { background: rgba(121, 134, 203, 0.12) !important; color: #c5cae9 !important; }
 /* الجولة 92: رأس الصفحات [☾] العنوان [⚙] */
 .rd-bar.pg-head { display: flex; align-items: center; gap: 6px; }
 .pg-head .rd-cell { flex: 0 0 54px; }
@@ -2667,7 +2667,7 @@ function rdOpen(cfg) {
     const n = cfg.items.length;
     rd = {
         kind: cfg.kind, items: cfg.items, lead: cfg.lead || null, near: cfg.near || null, sig: cfg.sig || '', showLead: false, showTail: false,
-        cuts: (cfg.cuts || []).slice(), title: cfg.title || '', tail: cfg.tail || '', msg: cfg.msg || '',
+        cuts: (cfg.cuts || []).slice(), title: cfg.title || '', tail: cfg.tail || '', tail2: cfg.tail2 || '', msg: cfg.msg || '',
         sel: null, startHidden: K.startHidden, revealed: false,
         hidden: K.startHidden, recScope: K.startHidden && n ? { from: 0, to: n - 1 } : null,
         tafIdx: null, tafEd: 'muyassar', stumbled: new Set()
@@ -2767,10 +2767,11 @@ function rdLeadPart(L, id) {
     return `<span id="${id}" class="ayah-blue">${L.text}</span> `;
 }
 // عقال الآيات: الآية السابقة مباشرةً (near) تظهر دائماً، والتي قبلها (lead) بزر «الآية السابقة»
-function rdLeadHtml() {
+function rdLeadHtml(wrap) {
+    const w = (x, c) => wrap ? `<span class="chunk chunk-l ${c}">${x}</span> ` : x;   // تلوين خفيف متناوب (المراجعة وعقال الآيات)
     let h = '';
-    if (rd.lead && rd.showLead) h += rdLeadPart(rd.lead, rd.near ? 'rd-lead2' : 'rd-lead');
-    if (rd.near) h += rdLeadPart(rd.near, 'rd-lead');
+    if (rd.lead && rd.showLead) h += w(rdLeadPart(rd.lead, rd.near ? 'rd-lead2' : 'rd-lead'), rd.near ? 'chunk-a' : 'chunk-b');
+    if (rd.near) h += w(rdLeadPart(rd.near, 'rd-lead'), 'chunk-b');
     return h;
 }
 
@@ -2784,8 +2785,9 @@ function rdCtxBtns() {
         b.textContent = (on ? 'إخفاء ' : '') + lab;
     };
     const any = rd.items.length > 0;
-    set('rd-lead-btn', any && !!rd.lead, rd.showLead, 'الآية السابقة');
-    set('rd-tail-btn', any && !!rd.tail, rd.showTail, 'الآية التالية');
+    const aq = rd.kind === 'aqal';
+    set('rd-lead-btn', any && !!rd.lead, rd.showLead, aq ? 'آية سابقة أخرى' : 'الآية السابقة');
+    set('rd-tail-btn', any && (aq ? !!rd.tail2 : !!rd.tail), rd.showTail, aq ? 'آية لاحقة أخرى' : 'الآية التالية');
 }
 function rdToggleCtx(w) {
     if (!rd) return;
@@ -2814,8 +2816,7 @@ function rdRenderText() {
     };
     // التلوين المتناوب في الحفظ (الأجزاء) فقط
     const n = rd.items.length;
-    const ld = rdLeadHtml();
-    let html = (ld && rd.kind !== 'prep') ? `<span class="chunk chunk-l chunk-b">${ld}</span> ` : ld;   // المراجعة وعقال الآيات: تلوين خفيف متناوب آية بآية
+    let html = rdLeadHtml(rd.kind !== 'prep');   // المراجعة وعقال الآيات: تلوين خفيف متناوب آية بآية
     if (rd.kind === 'prep') {
         let from = 0, idx = 0;
         const ends = rd.cuts.concat([n - 1]);
@@ -2829,7 +2830,11 @@ function rdRenderText() {
     } else {
         for (let k = 0; k < n; k++) html += `<span class="chunk chunk-l ${k % 2 ? 'chunk-b' : 'chunk-a'}">${one(k)}</span> `;
     }
-    if (rd.tail && rd.showTail) html += rd.kind === 'prep' ? `<span class="ayah-blue">${rd.tail}</span>` : `<span class="chunk chunk-l ${n % 2 ? 'chunk-b' : 'chunk-a'}"><span class="ayah-blue">${rd.tail}</span></span>`;
+    const tw = (x, c) => `<span class="chunk chunk-l ${c}"><span class="ayah-blue">${x}</span></span> `;
+    if (rd.kind === 'aqal') {   // عقال الآيات: اللاحقة تظهر دائماً كاملة، والزر يضيف لاحقة ثانية
+        if (rd.tail) html += tw(rd.tail, 'chunk-b');
+        if (rd.showTail && rd.tail2) html += tw(rd.tail2, 'chunk-a');
+    } else if (rd.tail && rd.showTail) html += rd.kind === 'prep' ? `<span class="ayah-blue">${rd.tail}</span>` : `<span class="chunk chunk-l ${n % 2 ? 'chunk-b' : 'chunk-a'}"><span class="ayah-blue">${rd.tail}</span></span>`;
     el.innerHTML = html;
     rdCtxBtns();
 }
@@ -2878,7 +2883,7 @@ function rdRenderBars() {
             h = `<button type="button" id="rd-show" class="btn-secondary hf-btn rd-showhint" onclick="rdShowBtn()">العرض</button>`;
         } else if (recDone && !showOn && rd.sel !== null && !none && rd.kind !== 'aqal') {
             const on = stumbleAllowed() && rd.stumbled.has(rd.sel);
-            h = stumbleAllowed() ? `<div class="rd-act"><button type="button" id="rd-stumble" class="btn-secondary hf-btn rd-stm${on ? ' on' : ''}" onclick="rdStumbleToggle()">${on ? 'إلغاء من عقال الآيات' : 'إضافة إلى عقال الآيات'}</button></div>` : '';
+            h = stumbleAllowed() ? `<div class="rd-act"><button type="button" id="rd-stumble" class="btn-secondary hf-btn rd-stm${on ? ' on' : ''}" onclick="rdStumbleToggle()">${on ? 'تمت الإضافة إلى عقال الآيات بنجاح · اضغط للإلغاء' : 'إضافة إلى عقال الآيات'}</button></div>` : '';
         }
         hint.innerHTML = h;
         const mid = document.getElementById('rd-mid');
@@ -3948,7 +3953,7 @@ function rdLoadAqal() {
     rdOpen({
         kind: 'aqal', items: [{ s: item.surah, a: item.ayah }], near: rdLeadForAqal(item.surah, item.ayah),
         lead: item.ayah > 0 ? rdLeadForAqal(item.surah, item.ayah - 1) : null,
-        title: `سورة: ${surahsNames[item.surah]}`, tail: rdCtxTail({ s: item.surah, a: item.ayah })
+        title: `سورة: ${surahsNames[item.surah]}`, tail: rdCtxTail({ s: item.surah, a: item.ayah }), tail2: rdCtxTail({ s: item.surah, a: item.ayah + 1 })
     });
     updateDueCounts();
 }
