@@ -259,6 +259,7 @@ body.dark-mode .ayah-blue {
 .menu-item { width: 100%; max-width: 420px; text-align: center; }
 .menu-item .btn-main, .menu-item .btn-secondary { margin: 0; max-width: 100%; padding: 15px; font-size: 18px; font-weight: bold; line-height: normal; border-width: 0; }
 .menu-item .btn-secondary { border: 1.5px solid #cbd5e1; padding: 13.5px; }
+.menu-item #menu-cls-btn { width: 33.333%; height: 51px; margin: 0 auto; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 15px; white-space: nowrap; }
 
 /* النافذة المنبثقة لاختيار آية البداية */
 .modal-overlay {
@@ -746,6 +747,8 @@ body.dark-mode .prep-ayah.prep-sel { background: rgba(251, 191, 36, 0.2); }
 .circle-num.prep-cn { width: 30px; height: 30px; font-size: 14px; cursor: pointer; }
 .chunk { padding: 2px 4px; border-radius: 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .chunk-a { background: rgba(74, 222, 128, 0.25); }
+.chunk-l.chunk-a { background: rgba(74, 222, 128, 0.12); }
+.chunk-l.chunk-b { background: rgba(96, 165, 250, 0.11); }
 .chunk-b { background: rgba(96, 165, 250, 0.22); }
 body.dark-mode .chunk-a { background: rgba(52, 211, 153, 0.2); }
 body.dark-mode .chunk-b { background: rgba(96, 165, 250, 0.22); }
@@ -870,7 +873,7 @@ body.dark-mode .hf-btn.tb-btn.on { background: #1a237e !important; color: #fff !
 .rd-bot .hf-btn:not(.rd-recdark), #rd-row1 .hf-btn:not(.rd-recdark):not(.rd-shk-on), .rd-showhint { background: rgba(40, 53, 147, 0.26) !important; color: #1a237e !important; }
 body.dark-mode .rd-bot .hf-btn:not(.rd-recdark), body.dark-mode #rd-row1 .hf-btn:not(.rd-recdark):not(.rd-shk-on), body.dark-mode .rd-showhint { background: rgba(121, 134, 203, 0.34) !important; color: #e8eaf6 !important; }
 .rd-homebtn .mi, .rd-homebtn svg { width: 20px; height: 20px; }
-.app-riwaya { font-size: 13px; font-weight: 700; color: #7a9a90; margin: 2px 0 0; }
+.app-riwaya { font-size: 13px; font-weight: 700; color: #52796f; margin: 2px 0 0; }
 body.dark-mode .app-riwaya { color: #94a3b8 !important; }
 .menu-head { padding-bottom: 0; }
 .menu-head .app-riwaya { margin-bottom: 35px; }
@@ -1380,6 +1383,9 @@ function showMainButtons() {
                 </div>
                 <div class="menu-item">
                     <button class="btn-secondary" onclick="showReviewSelect()" style="width: 100%;">عقال الآيات</button>
+                </div>
+                <div class="menu-item">
+                    <button class="btn-secondary" id="menu-cls-btn" onclick="showClassifyPage('main')">تصنيف الآيات</button>
                 </div>
             </div>
         </div>
@@ -2808,7 +2814,8 @@ function rdRenderText() {
     };
     // التلوين المتناوب في الحفظ (الأجزاء) فقط
     const n = rd.items.length;
-    let html = rdLeadHtml();
+    const ld = rdLeadHtml();
+    let html = (ld && rd.kind !== 'prep') ? `<span class="chunk chunk-l chunk-b">${ld}</span> ` : ld;   // المراجعة وعقال الآيات: تلوين خفيف متناوب آية بآية
     if (rd.kind === 'prep') {
         let from = 0, idx = 0;
         const ends = rd.cuts.concat([n - 1]);
@@ -2820,9 +2827,9 @@ function rdRenderText() {
             from = to + 1; idx++;
         });
     } else {
-        for (let k = 0; k < n; k++) html += one(k);
+        for (let k = 0; k < n; k++) html += `<span class="chunk chunk-l ${k % 2 ? 'chunk-b' : 'chunk-a'}">${one(k)}</span> `;
     }
-    if (rd.tail && rd.showTail) html += `<span class="ayah-blue">${rd.tail}</span>`;
+    if (rd.tail && rd.showTail) html += rd.kind === 'prep' ? `<span class="ayah-blue">${rd.tail}</span>` : `<span class="chunk chunk-l ${n % 2 ? 'chunk-b' : 'chunk-a'}"><span class="ayah-blue">${rd.tail}</span></span>`;
     el.innerHTML = html;
     rdCtxBtns();
 }
@@ -2968,6 +2975,8 @@ function rdStumbleToggle() {
 // (الزمن يُقدَّر من عدد حروف الآيات المتبقية ومعدّل ثواني الحرف المقيس من الآيات التي قُرئت)؛
 // السرعة تُنعَّم فلا اهتزاز، وتصحّح نفسها إن حرّك المستخدم الصفحة بإصبعه
 let rdSy = null;
+function sheikhPaceGet() { try { const o = JSON.parse(localStorage.getItem('ibnbadis.sheikhPace.v1') || '{}'); const v = o[curSheikh()]; return v > 0 && v < 2 ? v : 0; } catch (e) { return 0; } }
+function sheikhPaceSet(v) { try { if (!(v > 0 && v < 2)) return; const o = JSON.parse(localStorage.getItem('ibnbadis.sheikhPace.v1') || '{}'); o[curSheikh()] = Math.round(v * 10000) / 10000; localStorage.setItem('ibnbadis.sheikhPace.v1', JSON.stringify(o)); } catch (e) {} }
 function rdSheikhPace(box, dt) {
     const L = rdSheikhLive;
     if (!L || !L.map || L.map.length !== L.n || !L.map.rounds) return null;
@@ -2982,7 +2991,7 @@ function rdSheikhPace(box, dt) {
     const d = g.d > 0 && isFinite(g.d) ? g.d : 0;
     if (g.i !== S.lastI) {
         const prev = S.lastI >= 0 ? L.map[S.lastI] : null;
-        if (prev && S.lastD > 0) { S.sumD += S.lastD / userRate; S.sumW += prev.w; }
+        if (prev && S.lastD > 0) { S.sumD += S.lastD / userRate; S.sumW += prev.w; if (S.sumW >= 60) sheikhPaceSet(S.sumD / S.sumW); }
         const newRound = !prev || prev.r !== m.r;
         const fr = rect(rd0.firstK);
         if (newRound && fr) {
@@ -2995,14 +3004,18 @@ function rdSheikhPace(box, dt) {
         S.lastI = g.i; S.lastD = 0;
     }
     if (d) S.lastD = d;
-    const c = S.sumW > 0 ? S.sumD / S.sumW : 0.1 / userRate;
+    const c0 = sheikhPaceGet(), pw = c0 ? 40 : 0;   // السرعة المحفوظة لهذا الشيخ تبدأ بها القراءة ثم تصحّحها القراءة الفعلية
+    const c = (S.sumW + pw) > 0 ? (S.sumD + c0 * pw) / (S.sumW + pw) : 0.1 / userRate;
+    if (!S.t0 && g.t > 0) S.t0 = Date.now();
     const wRem = rd0.endIdx >= g.i ? L.map[rd0.endIdx].cum - (m.cum - m.w) : m.w;
     const T = Math.max(1, c * wRem - (g.t || 0) / userRate);
     const endY = Math.min(box.scrollTop + (eRects[eRects.length - 1].bottom - boxTop) - line, Math.max(0, box.scrollHeight - H));
     const vt = Math.max(0, Math.min(400, (endY - rdScrollPos) / T));
     S.v = S.v < 0 ? vt : S.v + (vt - S.v) * Math.min(1, dt * 0.8);
+    if (!S.t0 || Date.now() - S.t0 < 3000) return rdScrollPos;   // توقف 3 ثوانٍ في البداية كالعرض الصوتي (السرعة تُقدَّر أثناءه)
     return rdScrollPos + S.v * dt;
 }
+let rdTouching = false;
 let rdScrollOn = false, rdHoldUntil = 0, rdScrollPos = 0, rdScrollLast = 0;
 function rdScrollFrame(ts) {
     if (!rdScrollOn) return;
@@ -3010,7 +3023,7 @@ function rdScrollFrame(ts) {
     if (!box || !document.getElementById('rd-text') || !rdPlaying) { rdScrollOn = false; return; }
     const dt = rdScrollLast ? Math.min(0.1, (ts - rdScrollLast) / 1000) : 0;
     rdScrollLast = ts;
-    if (Date.now() >= rdHoldUntil) {
+    if (!rdTouching && Date.now() >= rdHoldUntil) {
         if (Math.abs(box.scrollTop - rdScrollPos) > 2) rdScrollPos = box.scrollTop;
         const tgt = rdAudioKind === 'sheikh' ? rdSheikhPace(box, dt) : null;
         if (tgt !== null) rdScrollPos = tgt;   // الشيخ: سرعة ثابتة تقريباً محسوبة من المقطع كله
@@ -3026,7 +3039,9 @@ function rdScrollSync() {
         rdScrollOn = true; rdScrollLast = 0; rdScrollPos = box.scrollTop;
         if (!box._rdHold) {
             box._rdHold = true;
-            ['touchmove', 'wheel'].forEach((ev) => box.addEventListener(ev, () => { rdHoldUntil = Date.now() + 3000; }, { passive: true }));
+            box.addEventListener('touchstart', () => { rdTouching = true; }, { passive: true });
+            ['touchend', 'touchcancel'].forEach((ev) => box.addEventListener(ev, () => { rdTouching = false; }, { passive: true }));
+            box.addEventListener('wheel', () => { rdHoldUntil = Date.now() + 400; }, { passive: true });
         }
         rdHoldUntil = Date.now() + 1500;
         requestAnimationFrame(rdScrollFrame);
