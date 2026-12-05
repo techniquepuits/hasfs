@@ -948,6 +948,13 @@ body.dark-mode .taf-box .taf-ayah { background: rgba(52, 211, 153, 0.14); }
 .rd-top.has-home { grid-template-columns: minmax(0, 0.5fr) minmax(0, 3fr) minmax(0, 0.5fr) !important; }
 .rd-ttlcell #rd-title { font-size: 14px !important; line-height: 1.3; text-align: center; display: block; }
 .rd-head.rd-head-c { display: none; }
+
+.rd-mid:has(#rd-hint:empty):has(#rd-strip-row.hidden) { display: none; }
+
+.ps-tail { margin-right: auto; margin-left: 0; flex: none; display: inline-flex; align-items: center; gap: 5px; }
+.ps-tail .ps-circ { margin: 0; }
+.ps-cyc { font-size: 10.5px; font-family: system-ui, sans-serif; white-space: nowrap; color: #64748b; opacity: 0.8; }
+body.dark-mode .ps-cyc { color: #cbd5e1; }
 </style>
 </head>
 <body>
@@ -1325,7 +1332,6 @@ function riwayaLine() { return 'برواية ' + (userRiwaya === 1 ? 'حفص ع�
 function showWelcomeScreen() {
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const welcomeScreenHTML = `
-        <div id="help-btn-icon" class="help-icon" onclick="showHelpScreen()" title="لماذا هذا التطبيق؟">؟</div>
 
         <div id="welcome-screen" class="home-content">
             <div class="app-icon">📖</div>
@@ -1358,7 +1364,7 @@ async function handleStartAppProcess() {
 
     try {
         await ensureTextsForRiwaya(userRiwaya);
-        showMainButtons();
+        showRasikhList();
     } catch (error) {
         console.error("مشكلة في جلب نصوص المصحف:", error);
         alert("تعذر تحميل البيانات، يرجى التحقق من الاتصال بالإنترنت.");
@@ -1373,6 +1379,7 @@ function showMainButtons() {
     isDarkMode = false;   // العودة إلى الرئيسية ترجع وضع النهار
     applyTheme();
     saveSettings();
+    showRasikhList(); return;   // نسخة ورش: قائمة الوحدات هي الصفحة الرئيسية
     const MainButtonshtml = `
         <div id="help-btn-icon" class="help-icon" onclick="showHelpScreen()" title="لماذا هذا التطبيق؟">؟</div>
 
@@ -2244,7 +2251,7 @@ function showRasikhList() {
     const rows = units.map((u, k) => {
         const cls = u.rank === 4 ? 'cm-r4' : 'cm-r3';
         const fn = u.rank === 4 ? `startProgPassage(${u.i})` : `startRasikhPassage(${u.i})`;
-        const extra = u.rank === 3 ? `<span class="ps-circ${u.due ? ' late' : ''}" dir="ltr">${u.e}</span>` : '';
+        const extra = u.rank === 3 ? `<span class="ps-tail"><span class="ps-cyc">${u.n} يوم</span><span class="ps-circ${u.due ? ' late' : ''}" dir="ltr">${u.e}</span></span>` : '';
         return `<div class="ps-row${u.rank === 4 || u.due ? ' due' : ''}" id="psr-${k}"><button type="button" id="ps-${k}" class="resume-btn ps-btn ${cls}${u.last ? ' last' : ''}" onclick="${fn}"><span class="rb-main${psWords ? ' w' : ''}" data-r="${u.label}" data-w="${u.words}">${psWords ? u.words : u.label}</span>${extra}</button></div>`;
     }).join('');
     const empty = 'لا توجد وحدات بعد.<br>اضغط «تصنيف الآيات» في الأسفل لتصنّف ما تحفظه الآن وما حفظتَه.';
@@ -2254,7 +2261,7 @@ function showRasikhList() {
         </div>`;
     const ttl = `<button type="button" id="ps-all" class="btn-secondary hf-btn tb-btn ps-fbtn" onclick="psSetFilter('all')">الكل</button><button type="button" id="ps-due" class="btn-secondary hf-btn tb-btn ps-fbtn" onclick="psSetFilter('due')">المستحق</button>`;
     const clsBtn = `<div class="rd-cell rd-sq"><button type="button" id="ps-lab" class="btn-secondary hf-btn tb-btn${psWords ? ' on' : ''}" onclick="psSetWords()" aria-label="عرض بداية المقطع بدل أرقام الآيات" title="اسم السورة وأول خمس كلمات من المقطع">${tbIcon('names')}</button></div><div class="rd-cell"><button type="button" id="ps-cls" class="btn-secondary hf-btn" onclick="showClassifyPage('rasikh')">تصنيف الآيات</button></div>`;
-    hfPage('', 'showMainButtons()', html, clsBtn, ttl, '', HOME_BTN());
+    hfPage('', 'showWelcomeScreen()', html, clsBtn, ttl, '', HOME_BTN().replace('showMainButtons()', 'showWelcomeScreen()'));
     psFilterApply();
     try { const l = document.querySelector('.ps-btn.last'); if (l && !l.closest('.hidden')) l.scrollIntoView({ block: 'center' }); } catch (e) {}
 }
