@@ -636,6 +636,7 @@ body.dark-mode .rc-x { color: #cbd5e1; }
 .rd-ctxtail { padding-bottom: 38px; }
 .rd-ctxbtn { background: transparent; border: 1px solid rgba(148, 163, 184, 0.7); color: #94a3b8; opacity: 0.8; border-radius: 14px; padding: 3px 16px; font-size: 13px; font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .rd-ctxbtn.hidden { display: none; }
+.rd-ctxbtn.on { background: rgba(220, 38, 38, 0.88); border-color: #dc2626; color: #fff; opacity: 1; }
 .rd-speed-wrap.hidden { display: none; }
 .rd-speed-wrap { position: relative; top: -8px; height: 0; flex: none; z-index: 8; }
 .rd-speed-wrap .speed-ctl { position: absolute; top: 0; left: 50%; transform: translate(-50%, calc(-50% - 1px)); opacity: 0.97; box-shadow: 0 1px 6px rgba(0,0,0,0.35); border-radius: 10px; }
@@ -842,6 +843,9 @@ body.dark-mode .ag-btn.ag-due { background: rgba(220, 38, 38, 0.3); border-color
 /* خط واحد لنص الآيات، والمطلع/الخاتمة بالأزرق بالوزن نفسه */
 #rd-text, #rd-text .prep-ayah, #rd-text .at, #rd-text .ayah-blue, #rd-text .rv-surah-sep { font-family: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif; }
 #rd-text .ayah-blue { font-weight: normal; }
+body:not(.dark-mode) #rd-text .chunk-l .ayah-blue { color: inherit !important; }
+body.dark-mode #rd-text .chunk-l.chunk-a .ayah-blue { color: #4ade80 !important; }
+body.dark-mode #rd-text .chunk-l.chunk-b .ayah-blue { color: #bbf7d0 !important; }
 .rd-showhint { width: 100%; min-height: 44px; border-radius: 3px !important; }
 .rd-delbtn { width: 100%; margin: 6px 0 10px; border-radius: 12px !important; color: #b91c1c !important; }
 .rs-step { border-radius: 14px; }
@@ -945,6 +949,13 @@ body.dark-mode .taf-box .taf-ayah { background: rgba(52, 211, 153, 0.14); }
 
 .ps-tail { margin-right: auto; margin-left: 0; flex: none; display: inline-flex; align-items: center; gap: 5px; }
 .ps-tail .ps-circ { margin: 0; }
+.ps-tmr-wrap { display: flex; justify-content: center; padding: 10px 0 16px; }
+.ps-tmr-btn { background: transparent; border: 1px solid rgba(148, 163, 184, 0.7); color: #94a3b8; opacity: 0.85; border-radius: 14px; padding: 4px 18px; font-size: 13px; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.ps-tmr-btn.hidden, .ps-tmr.hidden { display: none; }
+.ps-tmr-btn.on { color: #64748b; border-color: #64748b; }
+.ps-tmr { padding-top: 6px; border-top: 1px dashed rgba(148, 163, 184, 0.6); margin-top: 4px; }
+.ps-circ:not(.late) { color: #15803d; background: linear-gradient(rgba(34,197,94,0.18), rgba(34,197,94,0.18)), rgba(255,255,255,0.7); }
+body.dark-mode .ps-circ:not(.late) { color: #bbf7d0; background: rgba(34,197,94,0.25); }
 .ps-cyc { font-size: 10.5px; font-family: system-ui, sans-serif; white-space: nowrap; color: #64748b; opacity: 0.8; }
 body.dark-mode .ps-cyc { color: #cbd5e1; }
 </style>
@@ -2189,9 +2200,10 @@ function lastPassIndex(rank, segsOf) {
     return segsOf.findIndex((segs) => segs.some((g) => g.surah === l.s && l.a >= g.start && l.a <= g.end));
 }
 
+let psTmr = false;             // إظهار «المستحق ليوم الغد» تحت القائمة
 let psFilter = 'due';          // المستحق (قيد الحفظ + ما حان موعده) ← الكل
 function psFilterApply() {
-    const rows = document.querySelectorAll('#ps-list .ps-row');
+    const rows = document.querySelectorAll('#ps-list > .ps-row');
     let shown = 0;
     rows.forEach((r) => {
         const ok = psFilter === 'all' || r.classList.contains('due');
@@ -2200,7 +2212,17 @@ function psFilterApply() {
     });
     const none = document.getElementById('ps-none');
     if (none) none.classList.toggle('hidden', shown > 0 || !rows.length);
+    const tb = document.getElementById('ps-tmr-btn'), tg = document.getElementById('ps-tmr');
+    if (tb) tb.classList.toggle('hidden', psFilter === 'all');      // «الكل» يعرض كل شيء أصلاً
+    if (tg) tg.classList.toggle('hidden', psFilter === 'all' || !psTmr);
+    if (tb) { tb.classList.toggle('on', psTmr); tb.textContent = psTmr ? 'إخفاء المستحق ليوم الغد' : 'المستحق ليوم الغد'; }
     ['all', 'due'].forEach((k) => { const b = document.getElementById('ps-' + k); if (b) b.classList.toggle('on', psFilter === k); });
+}
+function psToggleTmr() {
+    psTmr = !psTmr;
+    psFilterApply();
+    const g = document.getElementById('ps-tmr');
+    try { if (psTmr && g) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
 }
 function psSetFilter(f) {
     psFilter = f === 'all' ? 'all' : 'due';
@@ -2271,19 +2293,23 @@ function showRasikhList() {
     progList.forEach((g, i) => units.push({ rank: 4, i, surah: g.surah, start: g.start, label: `${surahsNames[g.surah]} — من ${g.start} إلى ${g.end}`, words: unitWordsOf([{ surah: g.surah, start: g.start, end: g.end }]), last: lastRank === 4 && i === li4 }));
     rasikhList.forEach((p, i) => {
         const sig = passSig(3, p.segs);
-        units.push({ rank: 3, i, surah: p.segs[0].surah, start: p.segs[0].start, label: unitLabelOf(p.segs), words: unitWordsOf(p.segs), n: schedGet(sig).n, e: schedElapsed(sig), due: schedRemain(sig) <= 0, last: lastRank === 3 && i === li3 });
+        units.push({ rank: 3, i, surah: p.segs[0].surah, start: p.segs[0].start, label: unitLabelOf(p.segs), words: unitWordsOf(p.segs), n: schedGet(sig).n, e: schedRemain(sig), due: schedRemain(sig) <= 0, last: lastRank === 3 && i === li3 });
     });
     units.sort((a, b) => a.surah - b.surah || a.start - b.start);
-    const rows = units.map((u, k) => {
+    const rowHtml = (u, k, tmr) => {
         const cls = u.rank === 4 ? 'cm-r4' : 'cm-r3';
         const fn = u.rank === 4 ? `startProgPassage(${u.i})` : `startRasikhPassage(${u.i})`;
-        const extra = u.rank === 3 ? `<span class="ps-tail"><span class="ps-cyc">${u.n} يوم</span><span class="ps-circ${u.due ? ' late' : ''}" dir="ltr">${u.e}</span></span>` : '';
+        const extra = u.rank === 3 ? `<span class="ps-tail"><span class="ps-cyc">${u.n} يوم</span><span class="ps-circ${u.e < 0 ? ' late' : ''}" dir="ltr">${u.e}</span></span>` : '';
         return `<div class="ps-row${u.rank === 4 || u.due ? ' due' : ''}" id="psr-${k}"><button type="button" id="ps-${k}" class="resume-btn ps-btn ${cls}${u.last ? ' last' : ''}" onclick="${fn}"><span class="rb-main${psWords ? ' w' : ''}" data-r="${u.label}" data-w="${u.words}">${psWords ? u.words : u.label}</span>${extra}</button></div>`;
-    }).join('');
+    };
+    const rows = units.map((u, k) => rowHtml(u, k)).join('');
+    // «المستحق ليوم الغد»: ما بقي له يوم واحد، بترتيب المصحف أيضاً
+    const tmrUnits = units.filter((u) => u.rank === 3 && u.e === 1).map((u) => Object.assign({}, u, { last: false }));
+    const tmrRows = tmrUnits.map((u, j) => rowHtml(u, units.length + j)).join('');
     const empty = 'لا توجد وحدات بعد.<br>اضغط «تصنيف الآيات» في الأسفل لتصنّف ما تحفظه الآن وما حفظتَه.';
     const html = `
         <div class="exercise-box ps-box" id="exercise-container" style="display: flex; flex-direction: column; gap: 8px;">
-            <div class="surah-list-container" id="ps-list" style="flex: 1; min-height: 0; max-height: none;">${rows || `<div class="nr-empty">${empty}</div>`}<div id="ps-none" class="nr-empty hidden">لا توجد وحدات مستحقة الآن.</div></div>
+            <div class="surah-list-container" id="ps-list" style="flex: 1; min-height: 0; max-height: none;">${rows || `<div class="nr-empty">${empty}</div>`}<div id="ps-none" class="nr-empty hidden">لا توجد وحدات مستحقة الآن.</div><div id="ps-tmr" class="ps-tmr hidden">${tmrRows || '<div class="nr-empty">لا توجد وحدات مستحقة ليوم الغد.</div>'}</div>${units.length ? `<div class="ps-tmr-wrap"><button type="button" id="ps-tmr-btn" class="ps-tmr-btn" onclick="psToggleTmr()">المستحق ليوم الغد</button></div>` : ''}</div>
         </div>`;
     const ttl = `<button type="button" id="ps-all" class="btn-secondary hf-btn tb-btn ps-fbtn" onclick="psSetFilter('all')">الكل</button><button type="button" id="ps-due" class="btn-secondary hf-btn tb-btn ps-fbtn" onclick="psSetFilter('due')">المستحق</button>`;
     const clsBtn = `<div class="rd-cell rd-sq"><button type="button" id="ps-lab" class="btn-secondary hf-btn tb-btn${psWords ? ' on' : ''}" onclick="psSetWords()" aria-label="عرض بداية المقطع بدل أرقام الآيات" title="اسم السورة وأول خمس كلمات من المقطع">${tbIcon('names')}</button></div><div class="rd-cell"><button type="button" id="ps-cls" class="btn-secondary hf-btn" onclick="showClassifyPage('rasikh')">تصنيف الآيات</button></div>`;
@@ -2821,7 +2847,8 @@ function rdCtxBtns() {
         const b = document.getElementById(id);
         if (!b) return;
         b.classList.toggle('hidden', !has);
-        b.textContent = (on ? 'إخفاء ' : '') + lab;
+        b.textContent = lab;
+        b.classList.toggle('on', !!on);
     };
     const any = rd.items.length > 0;
     set('rd-lead-btn', any && !!rd.lead, rd.showLead, 'الآية السابقة');
